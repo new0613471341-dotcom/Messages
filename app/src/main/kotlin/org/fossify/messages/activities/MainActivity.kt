@@ -284,6 +284,10 @@ class MainActivity : SimpleActivity() {
         binding.conversationsFab.setOnClickListener {
             launchNewConversation()
         }
+
+        binding.webChatFab.setOnClickListener {
+            launchWebChat()
+        }
     }
 
     private fun getCachedConversations() {
@@ -478,6 +482,11 @@ class MainActivity : SimpleActivity() {
         Intent(this, NewConversationActivity::class.java).apply {
             startActivity(this)
         }
+    }
+
+    private fun launchWebChat() {
+        hideKeyboard()
+        startActivity(Intent(this, WebChatActivity::class.java))
     }
 
     @SuppressLint("NewApi")
