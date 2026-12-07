@@ -18,6 +18,7 @@ import org.fossify.messages.adapters.ArchivedConversationsAdapter
 import org.fossify.messages.databinding.ActivityArchivedConversationsBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.ensureRecyclerViewAttached
 import org.fossify.messages.extensions.removeAllArchivedConversations
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -35,6 +36,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        binding.conversationsFastscroller.ensureRecyclerViewAttached(binding.conversationsList)
         setupOptionsMenu()
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))

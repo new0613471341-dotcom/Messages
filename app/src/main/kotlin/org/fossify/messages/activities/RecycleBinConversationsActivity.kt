@@ -16,6 +16,7 @@ import org.fossify.messages.adapters.RecycleBinConversationsAdapter
 import org.fossify.messages.databinding.ActivityRecycleBinConversationsBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.ensureRecyclerViewAttached
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.THREAD_ID
@@ -34,6 +35,7 @@ class RecycleBinConversationsActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        binding.conversationsFastscroller.ensureRecyclerViewAttached(binding.conversationsList)
         setupOptionsMenu()
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
