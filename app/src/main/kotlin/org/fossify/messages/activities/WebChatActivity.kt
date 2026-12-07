@@ -5,15 +5,15 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.databinding.ActivityWebChatBinding
 
 class WebChatActivity : SimpleActivity() {
@@ -34,13 +34,19 @@ class WebChatActivity : SimpleActivity() {
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.webChatWebview))
 
         binding.webChatWebview.apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = true
+                loadWithOverviewMode = true
+                useWideViewPort = true
+            }
+
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                    super.onPageStarted(view, url, favicon)
                     lastWebPageBackgroundColor = null
                     binding.webChatProgress.beVisible()
-                    super.onPageStarted(view, url, favicon)
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -48,12 +54,31 @@ class WebChatActivity : SimpleActivity() {
                     binding.webChatProgress.beGone()
                     updateWebChatBackButtonColor()
                 }
+
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request?.isForMainFrame == true) {
+                        binding.webChatProgress.beGone()
+                    }
+                }
             }
 
-            val restoredState = savedInstanceState != null && restoreState(savedInstanceState) != null
-            if (!restoredState) {
+            val restored = savedInstanceState != null && restoreState(savedInstanceState) != null
+            if (!restored) {
                 binding.webChatProgress.beVisible()
                 loadUrl(WEB_CHAT_URL)
+            }
+        }
+
+        binding.webChatBackButton.setOnClickListener {
+            if (binding.webChatWebview.canGoBack()) {
+                binding.webChatWebview.goBack()
+            } else {
+                finish()
             }
         }
     }
@@ -62,7 +87,6 @@ class WebChatActivity : SimpleActivity() {
         super.onResume()
         binding.webChatWebview.onResume()
         binding.webChatProgress.setIndicatorColor(getProperPrimaryColor())
-        setupTopAppBar(binding.webChatAppbar, NavigationIcon.Arrow)
         lastWebPageBackgroundColor = null
         binding.webChatWebview.removeCallbacks(refreshBackButtonColor)
         binding.webChatWebview.post(refreshBackButtonColor)
@@ -75,8 +99,8 @@ class WebChatActivity : SimpleActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        binding.webChatWebview.saveState(outState)
         super.onSaveInstanceState(outState)
+        binding.webChatWebview.saveState(outState)
     }
 
     override fun onBackPressedCompat(): Boolean {
@@ -92,6 +116,7 @@ class WebChatActivity : SimpleActivity() {
         binding.webChatWebview.apply {
             removeCallbacks(refreshBackButtonColor)
             stopLoading()
+            webViewClient = WebViewClient()
             (parent as? ViewGroup)?.removeView(this)
             destroy()
         }
@@ -106,7 +131,7 @@ class WebChatActivity : SimpleActivity() {
             }
 
             lastWebPageBackgroundColor = backgroundColor
-            binding.webChatAppbar.navigationIcon?.applyColorFilter(backgroundColor.getContrastColor())
+            binding.webChatBackButton.setColorFilter(backgroundColor.getContrastColor())
         }
     }
 
@@ -125,12 +150,12 @@ class WebChatActivity : SimpleActivity() {
     }
 
     companion object {
-        private const val WEB_CHAT_URL = "https://chatgpt.com/"
+        private const val WEB_CHAT_URL = "https://discord.com/login"
         private const val BACKGROUND_COLOR_REFRESH_INTERVAL = 500L
 
         private val WEB_PAGE_BACKGROUND_COLOR_SCRIPT = """
             (function() {
-                var x = Math.min(24, window.innerWidth - 1);
+                var x = Math.min(48, window.innerWidth - 1);
                 var y = Math.min(24, window.innerHeight - 1);
                 var elements = document.elementsFromPoint(x, y);
                 if (document.body && elements.indexOf(document.body) === -1) {
