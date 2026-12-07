@@ -1,10 +1,14 @@
 package org.fossify.messages.activities
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.fossify.commons.extensions.beGone
+import org.fossify.commons.extensions.beVisible
+import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.databinding.ActivityWebChatBinding
@@ -21,9 +25,21 @@ class WebChatActivity : SimpleActivity() {
         binding.webChatWebview.apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                    binding.webChatProgress.beVisible()
+                    super.onPageStarted(view, url, favicon)
+                }
 
-            if (savedInstanceState == null || restoreState(savedInstanceState) == null) {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    binding.webChatProgress.beGone()
+                }
+            }
+
+            val restoredState = savedInstanceState != null && restoreState(savedInstanceState) != null
+            if (!restoredState) {
+                binding.webChatProgress.beVisible()
                 loadUrl(WEB_CHAT_URL)
             }
         }
@@ -32,6 +48,7 @@ class WebChatActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         binding.webChatWebview.onResume()
+        binding.webChatProgress.setIndicatorColor(getProperPrimaryColor())
         setupTopAppBar(binding.webChatAppbar, NavigationIcon.Arrow)
     }
 
