@@ -4,13 +4,14 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.databinding.ActivityWebChatBinding
 
 class WebChatActivity : SimpleActivity() {
@@ -23,24 +24,49 @@ class WebChatActivity : SimpleActivity() {
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.webChatWebview))
 
         binding.webChatWebview.apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = true
+                loadWithOverviewMode = true
+                useWideViewPort = true
+            }
+
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                    binding.webChatProgress.beVisible()
                     super.onPageStarted(view, url, favicon)
+                    binding.webChatProgress.beVisible()
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     binding.webChatProgress.beGone()
                 }
+
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request?.isForMainFrame == true) {
+                        binding.webChatProgress.beGone()
+                    }
+                }
             }
 
-            val restoredState = savedInstanceState != null && restoreState(savedInstanceState) != null
-            if (!restoredState) {
+            val restored = savedInstanceState != null && restoreState(savedInstanceState) != null
+            if (!restored) {
                 binding.webChatProgress.beVisible()
                 loadUrl(WEB_CHAT_URL)
+            }
+        }
+
+        binding.webChatBackButton.setOnClickListener {
+            if (binding.webChatWebview.canGoBack()) {
+                binding.webChatWebview.goBack()
+            } else {
+                finish()
             }
         }
     }
@@ -49,7 +75,6 @@ class WebChatActivity : SimpleActivity() {
         super.onResume()
         binding.webChatWebview.onResume()
         binding.webChatProgress.setIndicatorColor(getProperPrimaryColor())
-        setupTopAppBar(binding.webChatAppbar, NavigationIcon.Arrow)
     }
 
     override fun onPause() {
@@ -58,8 +83,8 @@ class WebChatActivity : SimpleActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        binding.webChatWebview.saveState(outState)
         super.onSaveInstanceState(outState)
+        binding.webChatWebview.saveState(outState)
     }
 
     override fun onBackPressedCompat(): Boolean {
@@ -74,6 +99,7 @@ class WebChatActivity : SimpleActivity() {
     override fun onDestroy() {
         binding.webChatWebview.apply {
             stopLoading()
+            webViewClient = WebViewClient()
             (parent as? ViewGroup)?.removeView(this)
             destroy()
         }

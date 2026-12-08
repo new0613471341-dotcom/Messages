@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_launcher_name">Messages</string>
-    <string name="open_web_chat">Open web chat</string>
-    <string name="web_chat">Web chat</string>
-    <string name="loading_web_page">Loading web page</string>
+    <string name="open_web_chat">Open chat</string>
+    <string name="web_chat">chat</string>
+    <string name="loading_web_page">Loading</string>
     <string name="type_a_message">Type a message…</string>
     <string name="message_not_sent_short">Message not sent</string>
     <string name="message_not_sent_touch_retry">Not sent. Touch to retry.</string>

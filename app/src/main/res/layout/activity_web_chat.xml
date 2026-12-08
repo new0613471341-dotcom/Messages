@@ -1,42 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/web_chat_coordinator"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <org.fossify.commons.views.MyAppBarLayout
-        android:id="@+id/web_chat_appbar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/web_chat_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/color_primary"
-            app:title="@string/web_chat"
-            app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
-
-    </org.fossify.commons.views.MyAppBarLayout>
-
     <WebView
         android:id="@+id/web_chat_webview"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        android:layout_height="match_parent" />
+
+    <ImageButton
+        android:id="@+id/web_chat_back_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="8dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/back"
+        android:padding="4dp"
+        android:src="@drawable/ic_arrow_left_vector"
+        app:tint="?attr/colorOnSurface" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/web_chat_progress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:contentDescription="@string/loading_web_page"
         android:indeterminate="true"
-        android:layout_gravity="center"
         android:visibility="gone"
         app:indicatorSize="48dp"
-        app:layout_anchor="@id/web_chat_webview"
-        app:layout_anchorGravity="center"
         app:trackThickness="4dp" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</FrameLayout>
