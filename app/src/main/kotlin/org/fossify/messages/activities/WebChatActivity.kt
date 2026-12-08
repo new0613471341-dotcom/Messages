@@ -64,6 +64,6 @@ class WebChatActivity : SimpleActivity() {
     }
 
     companion object {
-        private const val WEB_CHAT_URL = "https://chatgpt.com/"
+        private const val WEB_CHAT_URL = "https://discord.com/login"
     }
 }

@@ -136,25 +136,30 @@
         </RelativeLayout>
     </RelativeLayout>
 
-    <org.fossify.commons.views.MyFloatingActionButton
-        android:id="@+id/conversations_fab"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/activity_margin"
-        android:src="@drawable/ic_plus_vector"
-        app:applyWindowInsets="true" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <org.fossify.commons.views.MyFloatingActionButton
-        android:id="@+id/web_chat_fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginBottom="@dimen/small_margin"
-        android:contentDescription="@string/open_web_chat"
-        android:src="@drawable/ic_chat_vector"
-        app:fabSize="mini"
-        app:layout_anchor="@id/conversations_fab"
-        app:layout_anchorGravity="top|end" />
+        <org.fossify.commons.views.MyFloatingActionButton
+            android:id="@+id/web_chat_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/activity_margin"
+            android:contentDescription="@string/open_web_chat"
+            android:src="@drawable/ic_chat_vector"
+            app:fabSize="mini" />
+
+        <org.fossify.commons.views.MyFloatingActionButton
+            android:id="@+id/conversations_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_plus_vector"
+            app:applyWindowInsets="true" />
+
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
